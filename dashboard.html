@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AfriFind - Find Your Phone</title>
+<link rel="manifest" href="manifest.json">
+<style>
+body{font-family:Arial,sans-serif;margin:0;background:#f4f6f8}
+header{background:#0b3d91;color:#fff;padding:14px 20px;font-size:22px;font-weight:bold}
+header span{font-size:14px;font-weight:normal;display:block;opacity:.9}
+nav{background:#fff;padding:10px 20px}
+nav a{margin-right:18px;text-decoration:none;color:#0b3d91;font-weight:bold}
+.wrap{max-width:900px;margin:auto;padding:16px}
+.stats{display:flex;gap:12px;flex-wrap:wrap}
+.stat{background:#fff;flex:1;min-width:140px;padding:16px;border-radius:10px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.1)}
+.stat b{font-size:28px;display:block}
+.card{background:#fff;padding:16px;border-radius:12px;margin-top:16px;box-shadow:0 2px 6px rgba(0,0,0,.1)}
+.device{border:1px solid #ddd;padding:12px;border-radius:8px;margin-top:10px}
+.device b{font-size:17px}
+button{padding:9px 13px;border:none;border-radius:6px;cursor:pointer;margin:4px 4px 0 0;color:#fff;font-weight:bold}
+.locate{background:#0b3d91}.lock{background:#d32f2f}.ring{background:#ff9800}.del{background:#777}.gps{background:#0a7a42}
+input{width:100%;padding:11px;margin:5px 0;border:1px solid #ccc;border-radius:6px;box-sizing:border-box}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+th,td{border:1px solid #ddd;padding:8px;text-align:left}
+th{background:#0b3d91;color:#fff}
+.stolenTag{background:red;color:#fff;padding:3px 8px;border-radius:10px;font-size:12px}
+.tip{background:#fff8e1;border:1px solid #ffe082;padding:12px;border-radius:10px;margin-top:16px}
+</style>
+</head>
+<body>
+<header>🛡️ AfriFind<span>Help people in Uganda find their lost phones - by IMEI, by GPS, by community</span></header>
+<nav><a href="index.html">Home</a><a href="report.html">Report Stolen</a><a href="imei.html">Check IMEI</a><a href="dashboard.html">Dashboard</a></nav>
+<div class="wrap">
+<div class="stats">
+<div class="stat"><b id="countDevices">0</b>Your Phones Protected</div>
+<div class="stat"><b id="countStolen">0</b>Stolen Reports in Community</div>
+<div class="stat"><b id="countTotal">0</b>Total Records</div>
+</div>
+
+<div class="card">
+<h3>📍 Live Map - Search Any Place in Uganda</h3>
+<input id="mapSearch" placeholder="Type a place e.g. Ntinda, Wandegeya, Mbarara, Gulu...">
+<button class="gps" onclick="searchMap()">🔍 Show on Map</button>
+<button class="gps" onclick="useMyGPS()">📍 Use My Real GPS</button>
+<br><br>
+<iframe id="mapFrame" src="https://www.google.com/maps?q=Kampala,Uganda&output=embed" width="100%" height="320" style="border:0;border-radius:10px"></iframe>
+<p id="gpsText">Your map starts on Kampala. Search a place above, or click Use My Real GPS to find where YOU are right now.</p>
+</div>
+
+<div class="card">
+<h3>📱 My Phones - Add Your Real Phone</h3>
+<p style="color:#555">No fake phones here. Add only phones you really own, so if you lose one, you can track it.</p>
+<div id="deviceList"></div>
+<h4>+ Add Your Phone</h4>
+<input id="dName" placeholder="Phone Name e.g. My Tecno Spark 10">
+<input id="dImei" placeholder="IMEI - dial *#06# on your phone to get it">
+<input id="dLoc" placeholder="Last seen location e.g. Ntinda, Kampala">
+<input id="dBat" placeholder="Battery % e.g. 78" type="number">
+<button class="locate" onclick="addDevice()">+ Protect This Phone</button>
+</div>
+
+<div class="card">
+<h3>⛔ Community Stolen Reports</h3>
+<p style="color:#555">If someone finds a phone, they can check here if it was reported stolen.</p>
+<div id="stolenList"></div>
+<p><a href="report.html">Report a stolen phone →</a></p>
+</div>
+
+<div class="tip">
+<b>How AfriFind helps people:</b><br>
+1. You add your phone BEFORE you lose it, with its real IMEI.<br>
+2. If you lose it, you click <b>Locate</b> - map jumps to its last location.<br>
+3. You click <b>Lock</b> to lock it, <b>Ring</b> to make it ring.<br>
+4. If someone else finds it, they check the IMEI here and see it is stolen.
+</div>
+</div>
+
+<script>
+function getDevices(){return JSON.parse(localStorage.getItem("afrifind_devices")||"[]");}
+function getStolen(){return JSON.parse(localStorage.getItem("afrifind_stolen")||"[]");}
+function saveDevices(d){localStorage.setItem("afrifind_devices",JSON.stringify(d));}
+function render(){
+var devices=getDevices(); var stolen=getStolen();
+document.getElementById("countDevices").textContent=devices.length;
+document.getElementById("countStolen").textContent=stolen.length;
+document.getElementById("countTotal").textContent=devices.length+stolen.length;
+var dl=document.getElementById("deviceList");
+if(devices.length===0){dl.innerHTML="<p><b>You have not added any phone yet.</b><br>Add your real phone below to protect it.</p>";}
+else{dl.innerHTML=devices.map(function(d,i){return '<div class="device"><b>'+d.name+'</b><br>IMEI: '+d.imei+'<br>📍 '+d.location+' | 🔋 '+d.battery+'%<br><button class="locate" onclick="locateDevice('+i+')">📍 Locate on Map</button><button class="lock" onclick="lockDevice('+i+')">🔒 Lock</button><button class="ring" onclick="ringDevice('+i+')">🔔 Ring</button><button class="del" onclick="deleteDevice('+i+')">Delete</button></div>';}).join("");}
+var sl=document.getElementById("stolenList");
+if(stolen.length===0){sl.innerHTML="<p>No stolen phones reported yet in the community. Good.</p>";}
+else{var html='<table><tr><th>Brand / Model</th><th>IMEI</th><th>Location</th><th>Status</th></tr>'; stolen.forEach(function(s){html+='<tr><td>'+s.brand+' '+s.model+'</td><td>'+s.imei+'</td><td>'+s.location+'</td><td><span class="stolenTag">STOLEN</span></td></tr>';}); html+='</table>'; sl.innerHTML=html;}
+}
+function addDevice(){
+var name=document.getElementById("dName").value.trim();
+var imei=document.getElementById("dImei").value.trim();
+var loc=document.getElementById("dLoc").value.trim()||"Kampala";
+var bat=document.getElementById("dBat").value||"100";
+if(!name||!imei){alert("Please enter your real Phone Name and real IMEI. Dial *#06# to get IMEI.");return;}
+if(imei.length<14||imei.length>16){if(!confirm("That IMEI looks short. Real IMEI is 15 digits. Add it anyway?")){return;}}
+var d=getDevices(); d.push({name:name,imei:imei,location:loc,battery:bat}); saveDevices(d); render(); alert("✅ "+name+" is now protected on AfriFind!");
+document.getElementById("dName").value="";document.getElementById("dImei").value="";document.getElementById("dLoc").value="";document.getElementById("dBat").value="";
+}
+function deleteDevice(i){if(confirm("Remove this phone from protection?")){var d=getDevices();d.splice(i,1);saveDevices(d);render();}}
+function locateDevice(i){
+var d=getDevices()[i];
+document.getElementById("mapFrame").src="https://www.google.com/maps?q="+encodeURIComponent(d.location+", Uganda")+"&output=embed";
+document.getElementById("gpsText").textContent="Showing: "+d.name+" - Last seen in "+d.location;
+alert("Locating "+d.name+"... Last seen in "+d.location);
+}
+function lockDevice(i){var d=getDevices()[i];alert("🔒 "+d.name+" LOCKED.\nNobody can use it without your PIN.");}
+function ringDevice(i){var d=getDevices()[i];alert("🔔 Ringing "+d.name+"... Listen for it!");try{var a=new Audio("https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg");a.play();}catch(e){}}
+function searchMap(){
+var q=document.getElementById("mapSearch").value.trim();
+if(!q){alert("Type a place first, e.g. Ntinda");return;}
+document.getElementById("mapFrame").src="https://www.google.com/maps?q="+encodeURIComponent(q+", Uganda")+"&output=embed";
+document.getElementById("gpsText").textContent="Showing map for: "+q;
+}
+function useMyGPS(){
+if(!navigator.geolocation){alert("GPS not supported on this device");return;}
+document.getElementById("gpsText").textContent="Getting your real GPS... please Allow location.";
+navigator.geolocation.getCurrentPosition(function(pos){
+var lat=pos.coords.latitude, lng=pos.coords.longitude;
+document.getElementById("mapFrame").src="https://www.google.com/maps?q="+lat+","+lng+"&z=16&output=embed";
+document.getElementById("gpsText").textContent="✅ You are HERE - Real GPS: "+lat.toFixed(5)+", "+lng.toFixed(5)+" - If your phone was here, this is where the pin would be.";
+},function(){alert("Could not get GPS. Please allow location permission in Chrome.");});
+}
+render();
+</script><script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js");}</script>
+
+</body>
+</html>

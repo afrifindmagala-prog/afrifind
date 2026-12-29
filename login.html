@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login - AfriFind</title>
+<link rel="manifest" href="manifest.json">
+<style>
+  body{font-family:Arial;background:#0a1931;display:flex;justify-content:center;align-items:center;height:100vh;margin:0}
+  .box{background:white;padding:30px;border-radius:15px;width:90%;max-width:350px;text-align:center}
+  input{width:100%;padding:12px;margin:8px 0;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}
+  button{width:100%;padding:14px;background:#ffcc00;border:none;border-radius:8px;font-weight:bold;cursor:pointer;font-size:16px}
+  a{color:#0a1931}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>Afri<span style="color:#f5b301">Find</span></h1>
+  <p>Login to protect your phone</p>
+  <input type="text" placeholder="Phone Number e.g. 0700 123456">
+  <input type="password" placeholder="Password">
+  <button onclick="window.location.href='dashboard.html'">Login →</button>
+  <p style="margin-top:15px;font-size:14px">No account? <a href="login.html">Create Free Account</a></p>
+  <p><a href="index.html">← Back to Home</a></p>
+</div>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js");}</script>
+</body>
+</html>

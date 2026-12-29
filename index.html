@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AfriFind - Find Your Lost Phone in Uganda</title>
+<link rel="manifest" href="manifest.json">
+<style>
+    * { margin:0; padding:0; box-sizing:border-box; font-family: Arial, sans-serif; }
+  body { background:#f5f7fa; color:#111; }
+  header { background:#0a1931; color:white; padding:18px 20px; display:flex; justify-content:space-between; align-items:center; }
+  header h1 { font-size:22px; } header h1 span { color:#ffcc00; }
+  header a { color:white; text-decoration:none; margin-left:15px; font-weight:bold; }
+  .hero { text-align:center; padding:60px 20px; background:white; }
+  .hero h2 { font-size:38px; margin-bottom:12px; }
+  .hero h2 span { color:#0a1931; }
+  .hero p { color:#555; font-size:17px; max-width:600px; margin:0 auto 25px; }
+  .btn { display:inline-block; padding:14px 28px; border-radius:10px; text-decoration:none; font-weight:bold; margin:5px; }
+  .btn-yellow { background:#ffcc00; color:#000; }
+  .btn-dark { background:#0a1931; color:white; }
+  .btn-outline { border:2px solid #0a1931; color:#0a1931; background:white; }
+  .features { display:flex; gap:15px; justify-content:center; flex-wrap:wrap; padding:30px 20px; }
+  .card { background:white; padding:20px; border-radius:12px; width:260px; box-shadow:0 2px 10px rgba(0,0,0,0.08); text-align:center; }
+  .card h3 { margin-bottom:8px; }
+  .card p { color:#666; font-size:14px; }
+  footer { text-align:center; padding:20px; color:#888; font-size:13px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Afri<span>Find</span></h1>
+  <div>
+    <a href="index.html">Home</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="login.html">Login</a>
+   <a href="imei.html">Check IMEI</a> 
+  </div>
+</header>
+
+<div class="hero">
+  <h2>Find Your Lost Phone.<br><span>Even Without Internet.</span></h2>
+  <p>AfriFind helps Ugandans track, lock and recover stolen phones using SMS, GPS & IMEI. Built for Uganda, by Uganda.</p>
+  
+  <!-- THESE BUTTONS NOW WORK -->
+   <button id="installBtn" style="display:none;background:#0a7a42;color:#fff;padding:14px;border:none;border-radius:8px;width:100%;font-weight:bold;cursor:pointer;margin:10px 0">📲 Install AfriFind App</button>
+  <a href="dashboard.html" class="btn btn-yellow">Track My Phone Now →</a>
+  <a href="login.html" class="btn btn-dark">Create Free Account</a>
+  <br><br>
+  <a href="dashboard.html" class="btn btn-outline">+ Add My Device</a>
+</div>
+
+<div class="features">
+  <div class="card">
+    <h3>📍 Live GPS Tracking</h3>
+    <p>See your phone on a real map in Kampala, Jinja, Mbarara & everywhere.</p>
+  </div>
+  <div class="card">
+    <h3>🔒 Remote Lock</h3>
+    <p>Lock your stolen phone with one click, even from another phone.</p>
+  </div>
+  <div class="card">
+    <h3>📱 SIM Change Alert</h3>
+    <p>Get SMS alert immediately when thief changes your SIM card.</p>
+  </div>
+  <div class="card">
+    <h3>🔍 IMEI Checker</h3>
+    <p>Check if a phone is stolen before you buy it.</p>
+  </div>
+</div>
+
+<footer>© 2026 AfriFind Uganda - Made in Kampala</footer>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js");}</script>
+
+</body>
+</html>

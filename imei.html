@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Check IMEI - AfriFind</title>
+<link rel="manifest" href="manifest.json">
+
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+  body { background: #f2f2f2; }
+  header { background: #111; color: white; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; }
+  header a { color: white; text-decoration: none; margin-left: 15px; font-size: 14px; }
+  .container { max-width: 600px; margin: 30px auto; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); text-align: center; }
+  h2 { margin-bottom: 5px; }
+  p { color: #666; margin-bottom: 20px; font-size: 14px; }
+  label { display: block; margin-top: 15px; font-weight: bold; font-size: 14px; text-align: left; }
+  input { width: 100%; padding: 12px; margin-top: 5px; border: 1px solid #ccc; border-radius: 8px; font-size: 16px; text-align: center; letter-spacing: 2px; }
+  button { width: 100%; padding: 14px; margin-top: 20px; background: #007bff; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; }
+  button:hover { background: #0056b3; }
+  #result { margin-top: 20px; padding: 15px; border-radius: 8px; display: none; text-align: left; font-size: 15px; line-height: 1.6; }
+  .stolen { background: #f8d7da; color: #721c24; }
+  .clean { background: #d4edda; color: #155724; }
+  .error { background: #fff3cd; color: #856404; }
+  .how { margin-top: 25px; text-align: left; background: #f8f9fa; padding: 15px; border-radius: 8px; font-size: 14px; line-height: 1.8; }
+</style>
+</head>
+
+
+<body>
+
+<header>
+  <b>AfriFind</b>
+  <div>
+    <a href="index.html">Home</a>
+    <a href="report.html">Report Stolen</a>
+    <a href="dashboard.html">Dashboard</a>
+  </div>
+</header>
+
+<div class="container">
+  <h2>Check IMEI</h2>
+  <p>Before you buy a used phone, check if it was reported stolen on AfriFind.</p>
+
+  <label>Enter IMEI Number (15 digits)</label>
+  <input type="text" id="imeiInput" placeholder="e.g. 123456789345678" maxlength="15">
+
+  <button type="button" onclick="checkImei()">CHECK NOW</button>
+  <div id="result"></div>
+
+  <div class="how">
+    <b>How to find IMEI:</b><br>
+        1. Dial <b>*#06#</b> on the phone<br>
+        2. Or check Settings &gt; About Phone<br>
+        3. Or check on the box / under battery
+  </div>
+</div>
+
+<script>
+function checkImei() {
+  var imei = document.getElementById("imeiInput").value.trim();
+  var result = document.getElementById("result");
+
+  if (imei === "" || imei.length !== 15) {
+    result.className = "error";
+    result.style.display = "block";
+    result.innerHTML = "Please enter a valid 15-digit IMEI number.";
+    return;
+  }
+  var stolenList = [];
+  try {
+    stolenList = JSON.parse(localStorage.getItem("afrifind_stolen") || "[]");
+  } catch(e) { stolenList = []; }
+
+  var found = null;
+  for (var i = 0; i < stolenList.length; i++) {
+    if (stolenList[i].imei === imei) { found = stolenList[i]; break; }
+  }
+
+  if (found) {
+    result.className = "stolen";
+    result.style.display = "block";
+    result.innerHTML = "<b>DO NOT BUY - STOLEN PHONE!</b><br><br>" +
+      "IMEI: " + found.imei + "<br>" +
+      "Brand: " + found.brand + " " + (found.model || "") + "<br>" +
+      "Stolen in: " + found.location + "<br>" +
+      "Date: " + (found.date || "Not given") + "<br><br>" +
+      "This phone was reported stolen. Contact police / owner.";
+  } else {
+    result.className = "clean";
+    result.style.display = "block";
+    result.innerHTML = "<b>GOOD NEWS - NOT REPORTED STOLEN</b><br><br>" +
+      "IMEI: " + imei + "<br>" +
+      "This IMEI was not found in AfriFind stolen list. Still ask for receipt and box before buying.";
+  }
+}
+</script>
+
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js");}</script>
+</body>
+</html>

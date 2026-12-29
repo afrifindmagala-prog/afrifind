@@ -1,0 +1,16 @@
+{
+  "name": "AfriFind",
+  "short_name": "AfriFind",
+  "description": "Find Your Lost Phone - Uganda",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#0b6e4f",
+  "theme_color": "#0b6e4f",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/484/484167.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
